@@ -1,0 +1,100 @@
+REAL GAS SYSTEM
+===============
+
+Sistema cientifico de gases para Combustor. Todo ocurre dentro del juego: menu
+contextual, panel de informacion y biblioteca de sustancias con el aspecto
+nativo de Combustor.
+
+REQUISITOS
+----------
+- Combustor en Steam (Windows x64).
+- MelonLoader 0.7.3 o superior instalado en la carpeta del juego.
+- Cierra el juego antes de instalar o quitar el mod.
+
+INSTALACION
+-----------
+1. En Steam, haz clic derecho en Combustor > Gestionar > Explorar archivos
+   locales.
+2. Copia esta carpeta en la carpeta que contiene EngineSimulator.exe.
+   La estructura final debe quedar asi:
+
+     Mods\RealGasSystem.dll
+     Mods\RealGasSystem\chemicals-rgs.csv
+     Mods\RealGasSystem\README.md
+     Mods\RealGasSystem\TECHNICAL.md
+
+   Si solo copias el DLL, el bloque de gases cientificos tambien se lee desde
+   un recurso incrustado; la carpeta es la forma recomendada.
+
+3. Arranca el juego.
+
+PRIMER ARRANQUE
+---------------
+El mod anade 30 gases cientificos al archivo de contenido del sandbox:
+
+  %USERPROFILE%\AppData\LocalLow\DefaultCompany\EngineSimulator\Content\chemicals.csv
+
+Las 29 filas originales no se mueven ni se reescriben. El bloque nuevo se anade
+al final y se marca con:
+
+  # --- REAL GAS SYSTEM (managed block, do not edit by hand) ---
+
+Antes de modificarlo, el mod crea una copia de seguridad:
+
+  chemicals.csv.rgs-backup
+
+El archivo de contenido es la API oficial del sandbox de Combustor. Misiones,
+tutoriales, retos y Labrek siguen usando los gases internos del juego.
+
+USO
+---
+1. Coloca o selecciona un inyector.
+2. En su panel nativo aparece el boton "+ GAS".
+3. Busca por nombre o formula, elige una categoria si quieres y pulsa
+   "+ ANADIR AL INYECTOR".
+4. Haz clic derecho sobre un inyector, valvula, filtro, compuerta, turbina,
+   piston, encendedor o una celda con gas y elige "Informacion".
+
+El menu conserva "Quitar componente" para no perder el borrado con clic derecho
+original del juego.
+
+CAPTURAS OPCIONALES
+-------------------
+El mod incluye un capturador integrado:
+
+- F10 guarda una captura de la pantalla actual.
+- F11 hace una gira automatica: abre el menu contextual, el panel de
+  informacion y la biblioteca + GAS, y guarda una captura real de cada uno.
+
+Los PNG aparecen en:
+
+  <juego>\UserData\rgs_shots\real_menu_*.png
+  <juego>\UserData\rgs_shots\real_info_*.png
+  <juego>\UserData\rgs_shots\real_library_*.png
+
+No se incluyen capturas en el mod ni en el repositorio.
+
+DESINSTALAR
+-----------
+1. Cierra el juego.
+2. Borra:
+
+     Mods\RealGasSystem.dll
+     Mods\RealGasSystem\
+
+3. Opcional: si quieres volver al contenido original, restaura
+
+     Content\chemicals.csv.rgs-backup
+
+   sobre Content\chemicals.csv.
+
+Los motores guardados que usen gases cientificos necesitaran el mod para
+conservar esas especies.
+
+COMPATIBILIDAD
+--------------
+Probado en Windows x64, Combustor Steam build 26701522, Unity 6000.3.2f1,
+MelonLoader 0.7.4-ci. El juego es IL2CPP: una actualizacion grande puede cambiar
+nombres internos y requerir una revision del mod.
+
+El texto del mod cambia entre espanol e ingles segun el idioma del juego.

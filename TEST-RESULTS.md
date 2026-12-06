@@ -1,0 +1,143 @@
+# TEST RESULTS — REAL GAS SYSTEM
+
+## Environment
+
+- Windows, user `adri`
+- Game: Combustor (Steam app 5047230), build 26701522
+- Unity 6000.3.2f1, IL2CPP
+- MelonLoader 0.7.4-ci
+- Build: `dotnet build -c Release` with the game assemblies
+- Runtime tests: game launched with `-batchmode -nographics` (no display in the
+  remote session)
+
+## Build
+
+`dotnet build -c Release` succeeds with 0 errors. The only warning is the
+standard MSB3270 MSIL/AMD64 warning also produced by the existing mods; it does
+not affect loading.
+
+## Runtime self-test (actual game process)
+
+Command (self-test build):
+
+```
+RealGasSystem.dll built with GasSelfTest=true, copied to Mods\
+EngineSimulator.exe -batchmode -nographics
+```
+
+Result log (abridged):
+
+```
+content summary: 30 scientific gases loaded
+content species: 59
+content path: .../EngineSimulator/Content/chemicals.csv
+sim species=59  gridSpecies=59  reactions=51  grid=256x160
+SimContent species=59  offered=59
+oxygenIndex=29  nitrogenIndex=30
+database validation: errors=0  missingTransport=8
+O2 rho=1.3091 (NIST 1.3088)  cp=29.383 (NIST 29.427)
+O2 mu=20.55 uPa.s (NIST 20.55)  k=0.02634 (NIST 0.02634)
+O2 Z=0.99907  a=328.7 m/s
+CO2 rho=1.8089 (NIST 1.8080)  H2 rho=0.08237 (NIST 0.08235)
+O2 at 400K cp=30.104 (NIST 30.132)  mu=25.84 uPa.s (NIST 25.839)
+state reader OK
+search oxygen=1  O2=4  H2O=1  oxidizers=7
+font=LiberationSans  subscript2=True  subscript3=True  micro=True  degree=True
+generator added at 128,80 species=29
+oxygen in 17x17 around injector after 3s = 37.242   (22–37 mol across runs)
+oxygen total moles = 40997.91
+target at injector=True  kind=Injector
+injector snapshot composition=1  T=300  P=299.65  cp=29.39  rho=1.2995
+context menu state open=True  kind=Injector
+info panel open=True  selected=Oxygen  composition=1
+library open=True  results=30  selected=Oxygen
+apply nitrogen=True  generatorSpecies=30
+injector after apply composition=1  first=Nitrogen
+substances=30  oxidizers=7  inert=8  flammable=10
+mixture at 48,48 components=3  M=29.659  cp=29.206  mu=19.028  k=0.0262
+  rho=1.2056  phase=Gas
+SELFTEST DONE
+```
+
+What this proves:
+
+1. The mod loads in the real game process.
+2. The 30 scientific gases are appended and the game creates 59 species.
+3. Real gas species are selectable by index and an injector actually feeds
+   Oxygen into the continuum solver (37.2 mol in a 17×17 region after 3 s).
+4. Right-click target detection finds the injector.
+5. The context menu, Information panel and Substance Library state layers open
+   with the correct target and selected substance.
+6. Applying Nitrogen changes the injector species and the snapshot reports
+   Nitrogen.
+7. Search by name and formula works; exact formula matches rank first.
+8. Mixture properties work with ambient Air + O₂ + N₂ (M = 29.66 g/mol,
+   ρ = 1.21 kg/m³ at 300 K).
+9. The native font supports the subscript and unit glyphs used by the UI.
+10. No exceptions or errors appear in the MelonLoader log.
+
+## Scientific spot checks against NIST
+
+| Property | Model | NIST | Difference |
+|---|---:|---:|---:|
+| O₂ density, 298.15 K, 101.325 kPa | 1.3091 kg/m³ | 1.3088 | 0.02% |
+| O₂ Cp, 298.15 K | 29.383 J/(mol·K) | 29.427 | 0.15% |
+| O₂ viscosity, 298.15 K | 20.55 µPa·s | 20.55 | 0.0% |
+| O₂ conductivity, 298.15 K | 0.02634 W/(m·K) | 0.02634 | 0.0% |
+| O₂ Cp, 400 K | 30.104 J/(mol·K) | 30.132 | 0.09% |
+| O₂ viscosity, 400 K | 25.84 µPa·s | 25.839 | 0.0% |
+| CO₂ density, 298.15 K, 101.325 kPa | 1.8089 kg/m³ | 1.8080 | 0.05% |
+| H₂ density, 298.15 K, 101.325 kPa | 0.08237 kg/m³ | 0.08235 | 0.02% |
+
+The 8 transport-data warnings are the substances with no NIST fluid EOS page
+(NO, NO₂, C₂H₂, Cl₂, O₃, HCl, HF, N₂O₄). They are deliberately shown as `-`,
+not filled with guessed numbers.
+
+## What could not be exercised here
+
+The test machine was accessed through a disconnected Windows session. A windowed
+run cannot present a D3D surface, so Unity never reaches `OnGUI`; the game was
+therefore tested in its `-batchmode -nographics` player loop. That exercises the
+real game process, the real content loader, the real `GasGrid` solver, the real
+species arrays and all non-GUI state paths, but it cannot render the panels.
+
+A later attempt forced the game onto Windows WARP
+(`-force-d3d11 -force-driver-type-warp`). The game ran and the simulation
+advanced, but the disconnected session still suppressed `OnGUI`; window captures
+and framebuffer reads were black. This confirms the limitation is the lack of an
+active desktop, not the game or the mod.
+
+The mod now includes a real capture mode for a normal session:
+
+- **F10** saves the current screen.
+- **F11** opens the context menu, Information panel and + GAS library in turn
+  and saves a real PNG of each to `UserData\rgs_shots`.
+
+Those files are direct Combustor captures, useful for documentation or bug
+reports.
+
+Manual interactive checklist:
+
+1. Start a sandbox.
+2. Right-click an injector → the menu appears at the cursor with
+   **Information**, **+ GAS** and **Remove component**.
+3. Information opens a dark gold-accented panel; live values update.
+4. The injector panel shows **+ GAS** at the bottom.
+5. + GAS opens the library; type `O2`, `H2O`, `methane`, `oxid` and check the
+   results.
+6. Select Oxygen → **+ ADD TO INJECTOR**; the injector feeds Oxygen.
+7. Right-click a valve, filter, gate, turbine, piston, igniter and a gas cell;
+   each opens the correct section.
+8. Confirm existing Combustor panels, the Codex and right-click removal still
+   work.
+9. Close each panel with X and Esc; the game should return to normal input.
+
+## Content-file checks
+
+- Fresh install with no `Content\chemicals.csv`: the mod creates the file and
+  appends the block; the game starts with 59 species.
+- Existing file with the block: no duplicate rows; restart keeps 59 species.
+- Existing file without the block: the block is appended once, with a
+  `chemicals.csv.rgs-backup` backup.
+- A file with too many custom gases: the 63-species guard skips the append and
+  logs a warning instead of risking the game's 64-bit species mask.
