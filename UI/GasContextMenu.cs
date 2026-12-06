@@ -1,4 +1,5 @@
 using System;
+using Il2CppGasSim;
 using MelonLoader;
 using UnityEngine;
 
@@ -38,6 +39,99 @@ internal static class GasContextMenu
         Open = false;
         Target = null;
         PanelRect = default(Rect);
+    }
+
+    private static Rect CloseRect =>
+        new Rect(PanelRect.x + PanelRect.width - 28f, PanelRect.y + 4f, 22f, 20f);
+
+    /// <summary>
+    /// Handles the menu from GasSimInput.Update, before the game's OnGUI can
+    /// consume the mouse event. This keeps the menu from trapping the player.
+    /// </summary>
+    internal static bool HandleInput(GasSimInput input)
+    {
+        if (!Open || Target == null)
+        {
+            return false;
+        }
+
+        bool escape = false;
+        try
+        {
+            escape = SimInputAdapter.KeyPressed(KeyCode.Escape);
+        }
+        catch
+        {
+        }
+        if (escape)
+        {
+            Close();
+            return true;
+        }
+
+        bool left = false;
+        bool right = false;
+        try
+        {
+            left = SimInputAdapter.ButtonPressed(SimInputAdapter.Btn.Left);
+            right = SimInputAdapter.ButtonPressed(SimInputAdapter.Btn.Right);
+        }
+        catch
+        {
+            return false;
+        }
+        if (!left && !right)
+        {
+            return false;
+        }
+
+        Vector2 mouse = SimInputAdapter.MousePosition;
+        Vector2 gui = new Vector2(mouse.x, Screen.height - mouse.y);
+        if (PanelRect.width <= 0f || PanelRect.height <= 0f)
+        {
+            return false;
+        }
+        if (!PanelRect.Contains(gui))
+        {
+            Close();
+            return true;
+        }
+        if (right)
+        {
+            return true;
+        }
+        if (CloseRect.Contains(gui))
+        {
+            Close();
+            return true;
+        }
+
+        float rowY = PanelRect.y + 28f + 4f;
+        Rect row = new Rect(PanelRect.x + 4f, rowY, PanelRect.width - 8f, 25f);
+        if (row.Contains(gui))
+        {
+            GasInformationPanel.OpenPanel(Target);
+            Close();
+            return true;
+        }
+        row.y += 27f;
+        if (row.Contains(gui))
+        {
+            SubstanceLibraryUI.OpenLibrary(Target.Kind == GasTargetKind.Injector ? Target.Injector : null);
+            Close();
+            return true;
+        }
+        if (Target.IsPart)
+        {
+            row.y += 27f;
+            if (row.Contains(gui))
+            {
+                GasComponentIntegration.RemoveTarget(input, Target);
+                Close();
+                return true;
+            }
+        }
+        return true;
     }
 
     internal static void Draw()
@@ -95,8 +189,13 @@ internal static class GasContextMenu
             new Color(NativeUi.Accent.r, NativeUi.Accent.g, NativeUi.Accent.b, 0.55f));
         NativeUi.DrawSolid(new Rect(PanelRect.x, PanelRect.y, 2f, PanelRect.height), NativeUi.Accent);
 
-        GUI.Label(new Rect(PanelRect.x + 10f, PanelRect.y + 3f, PanelRect.width - 20f, 22f),
+        GUI.Label(new Rect(PanelRect.x + 10f, PanelRect.y + 3f, PanelRect.width - 44f, 22f),
             Target.KindLabel, NativeUi.LabelBold);
+        if (GUI.Button(CloseRect, "X", NativeUi.Button))
+        {
+            Close();
+            return;
+        }
 
         float rowY = PanelRect.y + header + 4f;
         if (MenuRow(new Rect(PanelRect.x + 4f, rowY, PanelRect.width - 8f, row - 2f),

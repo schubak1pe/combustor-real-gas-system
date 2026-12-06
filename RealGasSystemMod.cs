@@ -303,6 +303,7 @@ public sealed partial class RealGasSystemMod : MelonMod
         try
         {
             Patch(typeof(GasSimHud), "OnGUI", nameof(HudPrefix), nameof(HudPostfix), nameof(HudFinalizer));
+            Patch(typeof(GasSimHud), "DrawOverlay", nameof(OverlayPrefix), null);
             Patch(typeof(GasSimHud), "DrawInjectorPanel", null, nameof(InjectorPanelPostfix));
             Patch(typeof(GasSimHud), "BlocksPointer", null, nameof(BlocksPointerPostfix));
             Patch(typeof(GasSimHud), "OverPanel", null, nameof(OverPanelPostfix));
@@ -497,6 +498,13 @@ public sealed partial class RealGasSystemMod : MelonMod
         }
     }
 
+    private static bool OverlayPrefix()
+    {
+        // While one of our modal panels is open, skip the game's overlay so it
+        // cannot consume the mouse/keyboard events the panel needs.
+        return !Enabled || !(GasInformationPanel.Open || SubstanceLibraryUI.Open);
+    }
+
     private static void HudPrefix(GasSimHud __instance)
     {
         if (!Enabled || __instance == null)
@@ -671,8 +679,44 @@ public sealed partial class RealGasSystemMod : MelonMod
             Hud = __instance._hud;
         }
 
-        if (GasContextMenu.Open || GasInformationPanel.Open || SubstanceLibraryUI.Open)
+        if (GasContextMenu.Open)
         {
+            GasContextMenu.HandleInput(__instance);
+            return false;
+        }
+        if (GasInformationPanel.Open || SubstanceLibraryUI.Open)
+        {
+            bool escape = false;
+            try
+            {
+                escape = SimInputAdapter.KeyPressed(KeyCode.Escape);
+            }
+            catch
+            {
+            }
+            if (escape)
+            {
+                CloseAll();
+                return false;
+            }
+            try
+            {
+                bool click = SimInputAdapter.ButtonPressed(SimInputAdapter.Btn.Left) ||
+                             SimInputAdapter.ButtonPressed(SimInputAdapter.Btn.Right);
+                if (click && NativeUi.ActivePanelRect.width > 0f)
+                {
+                    Vector2 mouse = SimInputAdapter.MousePosition;
+                    Vector2 gui = new Vector2(mouse.x, Screen.height - mouse.y);
+                    if (!NativeUi.ActivePanelRect.Contains(gui))
+                    {
+                        CloseAll();
+                        return false;
+                    }
+                }
+            }
+            catch
+            {
+            }
             return false;
         }
 
