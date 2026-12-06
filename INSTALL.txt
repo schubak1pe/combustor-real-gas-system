@@ -21,6 +21,7 @@ INSTALACION
      Mods\RealGasSystem.dll
      Mods\RealGasSystem\chemicals-rgs.csv
      Mods\RealGasSystem\README.md
+     Mods\RealGasSystem\REACTIONS.md
      Mods\RealGasSystem\TECHNICAL.md
 
    Si solo copias el DLL, el bloque de gases cientificos tambien se lee desde
@@ -45,6 +46,38 @@ Antes de modificarlo, el mod crea una copia de seguridad:
 
 El archivo de contenido es la API oficial del sandbox de Combustor. Misiones,
 tutoriales, retos y Labrek siguen usando los gases internos del juego.
+
+REACCIONES
+----------
+El mod tambien anade 28 reacciones de gases reales al archivo de quimica del
+sandbox:
+
+  %USERPROFILE%\AppData\LocalLow\DefaultCompany\EngineSimulator\Content\reactions.csv
+
+Las reacciones nativas no se mueven ni se reescriben. El bloque nuevo se anade
+al final y se marca con:
+
+  # --- REAL GAS SYSTEM REACTIONS (managed block, do not edit by hand) ---
+
+Antes de modificarlo, el mod crea una copia de seguridad:
+
+  reactions.csv.rgs-backup
+
+Incluye combustiones reales (H2, metano, etano, propano, butano, etileno,
+acetileno, CO, amoniaco, H2S), oxidaciones rapidas (NO, F2, Cl2), descomposicion
+de N2O, dimerizacion NO2/N2O4 y pasos cataliticos sobre Torita (reformado con
+vapor, water gas shift, sintesis de amoniaco, metanizacion de CO2, hidrogenacion
+y SCR).
+
+Para verlas, abre la vista "Reacciones" del juego y busca "RGS". El panel de
+Informacion tambien muestra una seccion "REACTIVIDAD DE GASES REALES" para la
+celda seleccionada.
+
+Las reacciones son solo del sandbox. Misiones, tutoriales y retos mantienen la
+quimica interna de Combustor y no se ven afectados.
+
+Si instalas el mod con un sandbox ya abierto, reinicia el sandbox una vez para
+que el motor cargue las reacciones nuevas.
 
 USO
 ---
@@ -85,8 +118,9 @@ DESINSTALAR
 3. Opcional: si quieres volver al contenido original, restaura
 
      Content\chemicals.csv.rgs-backup
+     Content\reactions.csv.rgs-backup
 
-   sobre Content\chemicals.csv.
+   sobre Content\chemicals.csv y Content\reactions.csv.
 
 Los motores guardados que usen gases cientificos necesitaran el mod para
 conservar esas especies.

@@ -25,9 +25,43 @@ There is no external window, browser or separate application.
   `chemicals.csv` content file and become real species in the game's gas solver.
   Injectors can feed them and they flow, mix and conduct heat through the normal
   `GasGrid` solver.
+- **28 real-gas reactions** appended to the sandbox `reactions.csv`: combustion,
+  fast oxidation, decomposition and catalytic steps. The native reaction engine
+  runs them and the native Reactions view lists them.
 
-The mod is **non-reactive**. It does not add ignition, combustion, detonation or
-fuel-oxidizer recipes. It does not replace Combustor's reactions or its solver.
+The mod also adds a **real-gas chemistry layer** to the sandbox. The 30
+scientific species are not a static table: 28 balanced reactions use them as
+reactants and products. Hydrogen burns in oxygen, methane produces CO₂ and water,
+ammonia is synthesised over Thorite, CO shifts with steam, NO oxidises to NO₂,
+and so on. The game's own reaction engine runs the steps; the mod only supplies
+the data and the native content reload.
+
+The reactions are **sandbox-only**, exactly like Combustor's own
+`reactions.csv`. Missions, tutorials and challenges keep the game's built-in
+chemistry and are not affected.
+
+## Real chemistry
+
+- **28 balanced steps** with real stoichiometry. Every equation is atom-balanced
+  and checked at startup before the block is written.
+- **Combustion**: H₂, CH₄, C₂H₆, C₃H₈, C₄H₁₀, C₂H₄, C₂H₂, CO, NH₃ and H₂S.
+- **Fast oxidations**: NO → NO₂, H₂ + F₂, F₂ + H₂O, H₂ + Cl₂, NH₃ + Cl₂.
+- **Decomposition and equilibrium**: N₂O decomposition and NO₂/N₂O₄
+  dimerisation.
+- **Catalytic chemistry over Thorite**: steam methane reforming, water gas
+  shift, ammonia synthesis, CO₂ methanation, ethylene/acetylene hydrogenation,
+  SCR of NO with NH₃, CO + NO, and reverse water gas shift.
+- **Real autoignition temperatures** from NIST/NFPA/DIPPR data, not arbitrary
+  thresholds.
+- **Pressure and temperature windows**: high-pressure steps such as ammonia
+  synthesis need compression; cold-only steps such as NO₂ dimerisation stop when
+  heated.
+
+Open the game's **Reactions** view to see every step with its equation,
+temperature, pressure, catalyst and heat release. The Information panel also
+shows a **REAL-GAS REACTIVITY** section for the species in the selected cell.
+
+See `REACTIONS.md` for the full table and sources.
 
 ## Using it
 
@@ -68,6 +102,10 @@ Values come from:
 - Standard reference values for dry air (model mixture) and a small number of
   critical constants where NIST has no fluid EOS page. These cases are marked in
   the in-game notes.
+- **Reaction data**: NIST Chemistry WebBook thermochemistry; NFPA 2/51/54/55/58
+  autoignition temperatures; DIPPR/AIChE cross-checks; representative industrial
+  windows for steam reforming, water gas shift, Haber-Bosch, Sabatier and SCR.
+  See `REACTIONS.md` for the full table and the scaling caveats.
 
 The database is bundled in the DLL. No internet connection is needed at runtime.
 
@@ -96,7 +134,15 @@ game's `Mods` folder.
 - Some substances have no NIST fluid-property page (NO, NO₂, C₂H₂, Cl₂, O₃, HCl,
   HF, N₂O₄). Their thermodynamic data is present, but viscosity and thermal
   conductivity are shown as unavailable.
-- The mod is non-reactive by design.
+- The reaction set is deliberately finite: it covers the 30 bundled species and
+  the main combustion, oxidation and catalytic pathways. It is not a general
+  reaction-network generator.
+- `energyRelease` is expressed in Combustor's solver units, not as a literal
+  kJ/mol value. The stoichiometry and ignition temperatures are real; the heat
+  release is scaled so the game remains playable.
+- Ozone has no decomposition step in the current set because the game's reaction
+  format requires two reactants. It is a strong oxidiser in the database but does
+  not drive a separate combustion step yet.
 
 ## License
 

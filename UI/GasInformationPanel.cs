@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Il2CppGasSim;
 using UnityEngine;
 
@@ -112,6 +113,7 @@ internal static class GasInformationPanel
             NativeUi.Hint(NativeUi.Tr("Scientific gas library", "Biblioteca de gases cient\u00EDficos"));
         }
         DrawComposition();
+        DrawReactivity();
         DrawPart();
         DrawSubstance();
         DrawSource();
@@ -211,6 +213,53 @@ internal static class GasInformationPanel
                 "This is a native Combustor gas. It has no scientific record in the bundled NIST database.",
                 "Este es un gas nativo de Combustor. No tiene ficha cient\u00EDfica en la base NIST incluida."));
         }
+    }
+
+    private static void DrawReactivity()
+    {
+        if (Snapshot == null || Snapshot.Composition == null || Snapshot.Composition.Count == 0)
+        {
+            return;
+        }
+
+        List<ReactionDefinition> reactions = ReactionCatalog.ForMixture(Snapshot.Composition);
+        NativeUi.Section(NativeUi.Tr("REAL-GAS REACTIVITY", "REACTIVIDAD DE GASES REALES"));
+        if (reactions.Count == 0)
+        {
+            NativeUi.Hint(NativeUi.Tr(
+                "No real-gas reaction has both reactants in this cell.",
+                "Ninguna reacción de gases reales tiene ambos reactivos en esta celda."));
+            return;
+        }
+
+        int shown = Math.Min(4, reactions.Count);
+        for (int i = 0; i < shown; i++)
+        {
+            ReactionDefinition reaction = reactions[i];
+            bool hot = Snapshot.TemperatureK >= reaction.IgnitionK &&
+                       (reaction.MaxTemperatureK <= 0f || Snapshot.TemperatureK <= reaction.MaxTemperatureK);
+            bool pressureOk = Snapshot.PressureSim >= reaction.MinPressure &&
+                              (float.IsInfinity(reaction.MaxPressure) || Snapshot.PressureSim <= reaction.MaxPressure);
+            bool ready = hot && pressureOk;
+
+            GUILayout.BeginHorizontal();
+            Color old = GUI.contentColor;
+            GUI.contentColor = ready ? NativeUi.Good : NativeUi.Muted;
+            GUILayout.Label(reaction.DisplayTitle, NativeUi.Label, GUILayout.Width(190f));
+            GUI.contentColor = old;
+            GUILayout.Label(reaction.Equation, NativeUi.Small, GUILayout.ExpandWidth(true));
+            GUILayout.EndHorizontal();
+            NativeUi.Hint(reaction.ConditionsText);
+        }
+        if (reactions.Count > shown)
+        {
+            NativeUi.Hint(string.Format(NativeUi.Tr(
+                "+{0} more reactions involve these species.", "+{0} reacciones más implican estas especies."),
+                reactions.Count - shown));
+        }
+        NativeUi.Hint(NativeUi.Tr(
+            "Open the game's Reactions view to see every step and its conditions.",
+            "Abre la vista de Reacciones del juego para ver todos los pasos y sus condiciones."));
     }
 
     private static void DrawPart()
@@ -473,8 +522,8 @@ internal static class GasInformationPanel
         NativeUi.Row("GHS", s.Ghs);
         NativeUi.Row("NFPA 704", s.Nfpa);
         NativeUi.Hint(NativeUi.Tr(
-            "This mod is non-reactive. Ignition, combustion, detonation and fuel-oxidizer recipes are not simulated.",
-            "Este mod no es reactivo. No se simulan ignici\u00F3n, combusti\u00F3n, detonaci\u00F3n ni recetas combustible-comburente."));
+            "Reacts in the sandbox through the game's native reaction engine. Missions keep Combustor's built-in chemistry.",
+            "Reacciona en el sandbox mediante el motor de reacciones nativo del juego. Las misiones mantienen la qu\u00EDmica interna de Combustor."));
 
         NativeUi.Section(NativeUi.Tr("DESCRIPTION", "DESCRIPCI\u00D3N"));
         NativeUi.Hint(s.Description);

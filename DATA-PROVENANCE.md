@@ -36,3 +36,30 @@ Retrieved from the NIST Chemistry WebBook (SRD 69) and the NIST Thermophysical P
 | Dinitrogen tetroxide | N2O4 | 10544-72-6 | 92.011 | 431.15 | 10.13 | 3.7609 | — | — | — | [NIST](https://webbook.nist.gov/cgi/cbook.cgi?ID=C10544726&Mask=1) |
 
 Notes: values marked — are not available from the NIST fluid-property pages and are shown as missing in the mod. Critical constants for NO, NO2, O3, HF and N2O4 use standard reference values because NIST has no fluid EOS page for those substances; the in-game notes state this.
+
+## Reaction data
+
+Added 2026-12-06. The 28 sandbox reactions use the same species table. The
+stoichiometric coefficients are balanced exactly; no coefficient was invented to
+make a reaction fit the game.
+
+| Family | Steps | Source for the conditions |
+|---|---|---|
+| Hydrogen, methane, ethane, propane, butane, ethylene, acetylene, CO, NH3, H2S combustion | 1-10 | NIST Chemistry WebBook thermochemistry; NFPA 2/51/54/55/58 autoignition temperatures; DIPPR/AIChE cross-checks |
+| NO oxidation, H2/F2, F2/H2O, H2/Cl2, NH3/Cl2 | 11-15 | NIST Chemistry WebBook; termolecular NO oxidation kinetics; halogen chain-ignition data |
+| N2O decomposition, NO2/N2O4 dimerisation | 16-17 | NIST Chemistry WebBook; N2O thermal decomposition and NO2/N2O4 equilibrium data |
+| Steam methane reforming, water gas shift, Haber-Bosch, Sabatier methanation | 18-21 | NIST Chemistry WebBook; representative industrial windows |
+| Ethylene/acetylene hydrogenation, SCR, CO/NO, H2/N2O, CO/N2O, reverse WGS | 22-28 | NIST Chemistry WebBook; representative catalytic windows |
+
+Important caveats:
+
+- `energyRelease` is **not** a literal enthalpy in kJ/mol. It is a solver-scaled
+  value chosen to clear the products' heat capacity and produce a plausible
+  temperature rise in Combustor's dimensionless grid.
+- The induction time and rate constants are representative, not fitted to a
+  detailed kinetic mechanism.
+- The catalytic windows are representative industrial ranges (for example,
+  Haber-Bosch at 650-800 K and >= 1000 pressure units), not a specific reactor
+  simulation.
+- The reactions are appended only to the sandbox `reactions.csv`. Missions and
+  tutorials keep the game's built-in chemistry.

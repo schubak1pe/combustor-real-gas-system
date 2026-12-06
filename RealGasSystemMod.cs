@@ -332,6 +332,7 @@ public sealed partial class RealGasSystemMod : MelonMod
             InstallTestQuitPatch();
 #endif
             GasComponentIntegration.EnsureContent();
+            ReactionIntegration.EnsureReactions();
             LoggerInstance.Msg("Real Gas System ready. Right-click a gas component and choose Information, or open + GAS on an injector.");
         }
         catch (Exception ex)
@@ -369,6 +370,7 @@ public sealed partial class RealGasSystemMod : MelonMod
             Application.runInBackground = true;
             RefreshReferences();
             GasComponentIntegration.EnsureContent();
+            ReactionIntegration.EnsureReactions();
             if (GasInformationPanel.Open)
             {
                 GasInformationPanel.Refresh(false);

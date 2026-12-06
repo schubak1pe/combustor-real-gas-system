@@ -321,8 +321,8 @@ internal static class SubstanceLibraryUI
             NativeUi.Hint(s.Notes);
         }
         NativeUi.Hint(NativeUi.Tr(
-            "Non-reactive reference data. No ignition, combustion or detonation model is included.",
-            "Datos de referencia no reactivos. No se incluye modelo de ignici\u00F3n, combusti\u00F3n ni detonaci\u00F3n."));
+            "Reactive in the sandbox: 28 real-gas steps are active in the game's Reactions view. Missions keep Combustor's built-in chemistry.",
+            "Reactivo en el sandbox: 28 pasos de gases reales están activos en la vista de Reacciones del juego. Las misiones mantienen la química nativa de Combustor."));
     }
 
     private static void DrawActionButton()

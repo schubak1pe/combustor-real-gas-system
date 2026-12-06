@@ -561,6 +561,7 @@ internal static class GasComponentIntegration
     internal static void ResetContentCheck()
     {
         contentChecked = false;
+        ReactionIntegration.Reset();
     }
 
     private static string ContentFileInData()

@@ -7,8 +7,9 @@
 - Unity 6000.3.2f1, IL2CPP
 - MelonLoader 0.7.4-ci
 - Build: `dotnet build -c Release` with the game assemblies
-- Runtime tests: game launched with `-batchmode -nographics` (no display in the
-  remote session)
+- Runtime tests: game launched with `-batchmode -nographics` and with
+  `-force-d3d11 -force-driver-type-warp` (no active desktop in the remote
+  session)
 
 ## Build
 
@@ -31,9 +32,9 @@ Result log (abridged):
 content summary: 30 scientific gases loaded
 content species: 59
 content path: .../EngineSimulator/Content/chemicals.csv
-sim species=59  gridSpecies=59  reactions=51  grid=256x160
+sim species=59  gridSpecies=59  reactions=79  grid=256x160
 SimContent species=59  offered=59
-oxygenIndex=29  nitrogenIndex=30
+oxygenIndex=29  nitrogenIndex=30  hydrogenIndex=31  waterIndex=36
 database validation: errors=0  missingTransport=8
 O2 rho=1.3091 (NIST 1.3088)  cp=29.383 (NIST 29.427)
 O2 mu=20.55 uPa.s (NIST 20.55)  k=0.02634 (NIST 0.02634)
@@ -42,20 +43,31 @@ CO2 rho=1.8089 (NIST 1.8080)  H2 rho=0.08237 (NIST 0.08235)
 O2 at 400K cp=30.104 (NIST 30.132)  mu=25.84 uPa.s (NIST 25.839)
 state reader OK
 search oxygen=1  O2=4  H2O=1  oxidizers=7
+reactions total=79  installed=28  problems=False
+reaction stoichiometry: balanced=28/28
+reaction validation: expected=28  missing=0  mismatched=0
+hydrogen burn indices: A=31 B=29 C=36
+hydrogen burn fields: enabled=True minA=0.05 minB=0.08 maxT=0 minP=0
+  induction=0.25 decay=3 rate=8 energy=9000
 font=LiberationSans  subscript2=True  subscript3=True  micro=True  degree=True
 generator added at 128,80 species=29
-oxygen in 17x17 around injector after 3s = 37.242   (22–37 mol across runs)
-oxygen total moles = 40997.91
+reaction injectors added at 98,80 and 100,80  igniter at 99,80
+oxygen in 17x17 around injector after 3s = 24.714
+oxygen total moles = 40968.67
 target at injector=True  kind=Injector
-injector snapshot composition=1  T=300  P=299.65  cp=29.39  rho=1.2995
+injector snapshot composition=1  T=300  P=349.54  cp=29.39  rho=1.5161
 context menu state open=True  kind=Injector
 info panel open=True  selected=Oxygen  composition=1
 library open=True  results=30  selected=Oxygen
 apply nitrogen=True  generatorSpecies=30
 injector after apply composition=1  first=Nitrogen
 substances=30  oxidizers=7  inert=8  flammable=10
-mixture at 48,48 components=3  M=29.659  cp=29.206  mu=19.028  k=0.0262
-  rho=1.2056  phase=Gas
+mixture at 48,48 components=3  M=29.659  cp=29.206  mu=19.028  k=0.02619
+  rho=1.2058  phase=Gas
+reaction injector after 3s: H2O=1.43  H2=23.997  O2=25.405
+PASS: real-gas combustion is running in the sandbox
+reaction injector after UI sequence: H2O=2.531  H2=24.536  O2=26.814
+PASS: real-gas combustion is running in the sandbox
 SELFTEST DONE
 ```
 
@@ -75,6 +87,45 @@ What this proves:
    ρ = 1.21 kg/m³ at 300 K).
 9. The native font supports the subscript and unit glyphs used by the UI.
 10. No exceptions or errors appear in the MelonLoader log.
+11. The 28 real-gas reactions are present in the native content table; every
+    coefficient, ignition temperature, rate and energy value matches the catalog.
+12. Every equation is balanced: the atom-count validator reports 28/28.
+13. Hydrogen and oxygen injected into a hot cell produce water vapour through the
+    game's own reaction path: H₂O rose from 0 to 1.43 in 3 s and to 2.531 after
+    the UI sequence (0.67–1.53 and 2.53–2.66 across runs).
+14. The content parser reports zero problems for the appended reaction block.
+
+## Reaction test
+
+The reaction table is validated twice:
+
+- **Data validation**: every one of the 28 catalog entries is looked up by name
+  in `SimContent.Reactions`; the loaded `ReactionDef` is compared field by field
+  with the catalog (coefficients, ignition, rate, energy).
+- **Atom balance**: each equation is parsed from its species formulas and every
+  element is counted on both sides. The startup guard refuses to write the block
+  if any equation is unbalanced.
+- **End-to-end solver test**: an H₂ injector and an O₂ injector are placed at
+  `98,80` and `100,80`, with an igniter at `99,80` (1500 K, radius 8). The game
+  loop runs normally; the test sums H₂O in a 17×17 region around the plume.
+
+Result:
+
+```
+reactions total=79  installed=28  problems=False
+reaction stoichiometry: balanced=28/28
+reaction validation: expected=28  missing=0  mismatched=0
+reaction injector after 3s: H2O=1.43  H2=23.997  O2=25.405
+PASS: real-gas combustion is running in the sandbox
+reaction injector after UI sequence: H2O=2.531  H2=24.536  O2=26.814
+PASS: real-gas combustion is running in the sandbox
+```
+
+The direct `GasGrid.React()` call is **not** used as the pass criterion. It is
+not a valid standalone harness for this game: a native Fuel + Oxidizer probe also
+produced no Exhaust when `React` was invoked outside the simulation loop, while
+the real injector/igniter path reacted normally. The injector test is therefore
+the authoritative one.
 
 ## Scientific spot checks against NIST
 
@@ -141,3 +192,17 @@ Manual interactive checklist:
   `chemicals.csv.rgs-backup` backup.
 - A file with too many custom gases: the 63-species guard skips the append and
   logs a warning instead of risking the game's 64-bit species mask.
+
+## Reaction-file checks
+
+- Fresh install with no `Content\reactions.csv`: the game creates it, the mod
+  appends the 28-step block, and `SimContent.Reactions` grows from 51 to 79.
+- Existing file with the block: no duplicate rows; restart keeps 79 reactions.
+- Existing file without the block: the block is appended once, with a
+  `reactions.csv.rgs-backup` backup.
+- Duplicate `name,enabled,...` header inside the managed block: repaired in
+  place; the parser then reports zero problems.
+- A missing reactant, product or catalyst: the mod leaves the file untouched and
+  retries after the species are loaded.
+- Missions/tutorials: they use `SimContent.Rules.BuiltIn`; the 28 sandbox steps
+  are not part of their chemistry.

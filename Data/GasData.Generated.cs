@@ -11,7 +11,7 @@ internal static class GasDataGenerated
         {
             Key = "oxygen", Name = "Oxygen", Formula = "O2", Cas = "7782-44-7",
             Category = "Oxidizer", HazardClass = "Oxidizing gas", Ghs = "H270, H280", Nfpa = "0-0-0-OX",
-            Description = "Diatomic oxygen, the oxidizer of Earth's atmosphere. Paramagnetic, nonpolar and strongly oxidizing. Included for physical-property study; combustion is not modelled.", Blurb = "Diatomic oxygen. Strong oxidizer; physical data only, no reaction modelled.", ColorHex = "#FF5A5A",
+            Description = "Diatomic oxygen, the oxidizer of Earth's atmosphere. Paramagnetic, nonpolar and strongly oxidizing. In the sandbox it burns H2, CH4, CO and other fuels above their autoignition temperatures.", Blurb = "Diatomic oxygen. Supports H2, CH4 and CO combustion above their ignition temperatures.", ColorHex = "#FF5A5A",
             MolarMass = 31.9988, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 1.3087864, ReferenceCpJMolK = 29.426963, ReferenceCvJMolK = 21.069609,
             ReferenceViscosityPaS = 2.0550207E-05, ReferenceConductivityWmK = 0.026340441, ReferencePhase = "vapor",
@@ -47,7 +47,7 @@ internal static class GasDataGenerated
         {
             Key = "hydrogen", Name = "Hydrogen", Formula = "H2", Cas = "1333-74-0",
             Category = "Flammable", HazardClass = "Flammable gas", Ghs = "H220, H280", Nfpa = "4-0-0",
-            Description = "The lightest gas. High diffusivity, low density and a wide flammable range in air. Ignition and combustion are not modelled.", Blurb = "Lightest gas. Very low density and high diffusivity; no ignition modelled.", ColorHex = "#F2F2F2",
+            Description = "The lightest gas. High diffusivity, low density and a wide flammable range in air. Burns in oxygen above 858 K, in fluorine spontaneously and in chlorine above 600 K.", Blurb = "Lightest gas. Burns in O2 above 858 K, in F2 spontaneously and in Cl2 above 600 K.", ColorHex = "#F2F2F2",
             MolarMass = 2.01588, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 0.082348243, ReferenceCpJMolK = 28.83979, ReferenceCvJMolK = 20.521312,
             ReferenceViscosityPaS = 8.9002983E-06, ReferenceConductivityWmK = 0.18580937, ReferencePhase = "vapor",
@@ -101,7 +101,7 @@ internal static class GasDataGenerated
         {
             Key = "co2", Name = "Carbon dioxide", Formula = "CO2", Cas = "124-38-9",
             Category = "Inert", HazardClass = "Inert / asphyxiant", Ghs = "H280", Nfpa = "0-0-0",
-            Description = "Carbon dioxide, a linear triatomic molecule. Denser than air and a strong infrared absorber; not a GHS oxidizer.", Blurb = "Linear triatomic gas. Denser than air; asphyxiant in confined spaces.", ColorHex = "#8C9BA8",
+            Description = "Carbon dioxide, a linear triatomic molecule. Denser than air and a strong infrared absorber; product of combustion and hydrogenates to methane over Thorite at 600-800 K.", Blurb = "Linear triatomic gas. Product of combustion; hydrogenates to methane over Thorite.", ColorHex = "#8C9BA8",
             MolarMass = 44.0095, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 1.8079703, ReferenceCpJMolK = 37.445825, ReferenceCvJMolK = 28.935981,
             ReferenceViscosityPaS = 1.4914621E-05, ReferenceConductivityWmK = 0.01663256, ReferencePhase = "vapor",
@@ -119,7 +119,7 @@ internal static class GasDataGenerated
         {
             Key = "methane", Name = "Methane", Formula = "CH4", Cas = "74-82-8",
             Category = "Flammable", HazardClass = "Flammable gas", Ghs = "H220, H280", Nfpa = "4-0-0",
-            Description = "The simplest alkane and the main component of natural gas. Tetrahedral, nonpolar and flammable. Ignition is not modelled.", Blurb = "Simplest alkane. Flammable, lighter than air; no ignition modelled.", ColorHex = "#6FD3A8",
+            Description = "The simplest alkane and the main component of natural gas. Tetrahedral, nonpolar and flammable. Burns in oxygen above 810 K and reforms with steam above 900 K.", Blurb = "Simplest alkane. Burns in O2 above 810 K; reforms with steam above 900 K.", ColorHex = "#6FD3A8",
             MolarMass = 16.0425, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 0.65688173, ReferenceCpJMolK = 35.802298, ReferenceCvJMolK = 27.410224,
             ReferenceViscosityPaS = 1.1075955E-05, ReferenceConductivityWmK = 0.033958411, ReferencePhase = "vapor",
@@ -137,7 +137,7 @@ internal static class GasDataGenerated
         {
             Key = "water", Name = "Water vapour", Formula = "H2O", Cas = "7732-18-5",
             Category = "Vapour", HazardClass = "Vapour / burn hazard", Ghs = "None at ambient", Nfpa = "0-0-0",
-            Description = "Water in the vapour phase. Polar, strongly hydrogen-bonded and condensable; the data here are for saturated vapour at 298.15 K.", Blurb = "Water vapour. Polar and condensable; data for saturated vapour at 25 C.", ColorHex = "#6FC3FF",
+            Description = "Water in the vapour phase. Polar, strongly hydrogen-bonded and condensable; the data here are for saturated vapour at 298.15 K. Combustion product; reacts with methane (reforming), CO (shift) and F2.", Blurb = "Water vapour. Combustion product; reacts with methane, CO and F2.", ColorHex = "#6FC3FF",
             MolarMass = 18.0153, ReferenceTemperatureK = 298.15, ReferencePressurePa = 3169,
             ReferenceDensityKgM3 = 0.023068028, ReferenceCpJMolK = 34.441572, ReferenceCvJMolK = 25.950627,
             ReferenceViscosityPaS = 9.7009265E-06, ReferenceConductivityWmK = 0.018433296, ReferencePhase = "vapor",
@@ -209,7 +209,7 @@ internal static class GasDataGenerated
         {
             Key = "ammonia", Name = "Ammonia", Formula = "NH3", Cas = "7664-41-7",
             Category = "Flammable", HazardClass = "Flammable / toxic / corrosive", Ghs = "H221, H280, H314, H331, H400", Nfpa = "1-3-0",
-            Description = "A polar, hydrogen-bonded nitrogen hydride. Pungent, toxic and corrosive; flammable within limits in air. No reaction is modelled.", Blurb = "Polar nitrogen hydride. Toxic, corrosive and flammable; no reaction modelled.", ColorHex = "#A8E06F",
+            Description = "A polar, hydrogen-bonded nitrogen hydride. Pungent, toxic and corrosive; flammable within limits in air. Burns in oxygen above 924 K and is synthesised from N2 + 3 H2 over Thorite.", Blurb = "Polar nitrogen hydride. Burns in O2 above 924 K; synthesised over Thorite.", ColorHex = "#A8E06F",
             MolarMass = 17.0305, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 0.70351613, ReferenceCpJMolK = 36.839808, ReferenceCvJMolK = 27.98412,
             ReferenceViscosityPaS = 1.0088284E-05, ReferenceConductivityWmK = 0.025174318, ReferencePhase = "vapor",
@@ -227,7 +227,7 @@ internal static class GasDataGenerated
         {
             Key = "n2o", Name = "Nitrous oxide", Formula = "N2O", Cas = "10024-97-2",
             Category = "Oxidizer", HazardClass = "Oxidizing gas", Ghs = "H270, H280", Nfpa = "0-0-0-OX",
-            Description = "Nitrous oxide, a linear triatomic gas and a strong oxidizer at elevated temperature. Also a potent greenhouse gas.", Blurb = "Linear oxidizer. Supports combustion at high temperature; no reaction modelled.", ColorHex = "#7FD4FF",
+            Description = "Nitrous oxide, a linear triatomic gas and a strong oxidizer at elevated temperature. Decomposes above 850 K and oxidises H2 or CO; also a potent greenhouse gas.", Blurb = "Linear oxidizer. Decomposes above 850 K and oxidises H2 or CO.", ColorHex = "#7FD4FF",
             MolarMass = 44.0128, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 1.8088713, ReferenceCpJMolK = 38.868469, ReferenceCvJMolK = 30.356282,
             ReferenceViscosityPaS = 1.4844481999999999E-05, ReferenceConductivityWmK = 0.01741029, ReferencePhase = "vapor",
@@ -245,7 +245,7 @@ internal static class GasDataGenerated
         {
             Key = "co", Name = "Carbon monoxide", Formula = "CO", Cas = "630-08-0",
             Category = "Flammable", HazardClass = "Flammable / toxic", Ghs = "H220, H280, H331, H372", Nfpa = "4-3-0",
-            Description = "Carbon monoxide, a linear diatomic gas. Colourless, odourless, toxic and flammable. Ignition is not modelled.", Blurb = "Colourless toxic gas. Flammable; no ignition modelled.", ColorHex = "#B0B0B0",
+            Description = "Carbon monoxide, a linear diatomic gas. Colourless, odourless, toxic and flammable. Burns in oxygen above 882 K; shifts with water and reduces NO or N2O over Thorite.", Blurb = "Colourless toxic gas. Burns in O2 above 882 K; shifts with water.", ColorHex = "#B0B0B0",
             MolarMass = 28.0101, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 1.1452981, ReferenceCpJMolK = 29.190515, ReferenceCvJMolK = 20.831335,
             ReferenceViscosityPaS = 1.7767991E-05, ReferenceConductivityWmK = 0.024895987, ReferencePhase = "vapor",
@@ -263,7 +263,7 @@ internal static class GasDataGenerated
         {
             Key = "no", Name = "Nitric oxide", Formula = "NO", Cas = "10102-43-9",
             Category = "Reactive", HazardClass = "Toxic / oxidizing", Ghs = "H270, H331, H319", Nfpa = "0-3-0-OX",
-            Description = "Nitric oxide, a paramagnetic radical that dimerizes to N2O4 at low temperature. Reactive and toxic; no reactions are modelled.", Blurb = "Paramagnetic radical. Toxic and reactive; no reactions modelled.", ColorHex = "#8FB8FF",
+            Description = "Nitric oxide, a paramagnetic radical that dimerizes to N2O4 at low temperature. Oxidises to NO2 in air and reduces ammonia or CO over Thorite; toxic.", Blurb = "Paramagnetic radical. Oxidises to NO2; reduces NH3 or CO over Thorite.", ColorHex = "#8FB8FF",
             MolarMass = 30.0061, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 1.226471, ReferenceCpJMolK = 29.856875760578895, ReferenceCvJMolK = double.NaN,
             ReferenceViscosityPaS = double.NaN, ReferenceConductivityWmK = double.NaN, ReferencePhase = "gas",
@@ -281,7 +281,7 @@ internal static class GasDataGenerated
         {
             Key = "no2", Name = "Nitrogen dioxide", Formula = "NO2", Cas = "10102-44-0",
             Category = "Oxidizer", HazardClass = "Oxidizing / toxic / corrosive", Ghs = "H270, H314, H330", Nfpa = "0-3-0-OX",
-            Description = "Nitrogen dioxide, a reddish-brown paramagnetic gas in equilibrium with N2O4. Strong oxidizer, toxic and corrosive.", Blurb = "Reddish-brown oxidizer. Toxic and corrosive; no reaction modelled.", ColorHex = "#C46A3A",
+            Description = "Nitrogen dioxide, a reddish-brown paramagnetic gas in equilibrium with N2O4. Dimerises to N2O4 below 315 K; strong oxidizer, toxic and corrosive.", Blurb = "Reddish-brown oxidizer. Dimerises to N2O4 below 315 K.", ColorHex = "#C46A3A",
             MolarMass = 46.0055, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 1.880431, ReferenceCpJMolK = 36.974635080068467, ReferenceCvJMolK = double.NaN,
             ReferenceViscosityPaS = double.NaN, ReferenceConductivityWmK = double.NaN, ReferencePhase = "gas",
@@ -299,7 +299,7 @@ internal static class GasDataGenerated
         {
             Key = "so2", Name = "Sulfur dioxide", Formula = "SO2", Cas = "7446-09-5",
             Category = "Compound", HazardClass = "Toxic / corrosive", Ghs = "H314, H331", Nfpa = "0-3-0",
-            Description = "Sulfur dioxide, a bent polar molecule. Dense, toxic and corrosive; a common industrial by-product.", Blurb = "Bent polar gas. Dense, toxic and corrosive.", ColorHex = "#E0C84A",
+            Description = "Sulfur dioxide, a bent polar molecule. Dense, toxic and corrosive; product of H2S combustion and a common industrial by-product.", Blurb = "Bent polar gas. Dense, toxic and corrosive.", ColorHex = "#E0C84A",
             MolarMass = 64.064, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 2.6635735, ReferenceCpJMolK = 41.604213, ReferenceCvJMolK = 32.468839,
             ReferenceViscosityPaS = 1.2858271999999999E-05, ReferenceConductivityWmK = 0.0096397834, ReferencePhase = "vapor",
@@ -317,7 +317,7 @@ internal static class GasDataGenerated
         {
             Key = "h2s", Name = "Hydrogen sulfide", Formula = "H2S", Cas = "7783-06-4",
             Category = "Flammable", HazardClass = "Flammable / toxic", Ghs = "H220, H330, H400", Nfpa = "4-4-0",
-            Description = "Hydrogen sulfide, a bent polar gas with a rotten-egg odour. Flammable and extremely toxic; olfactory fatigue makes smell unreliable.", Blurb = "Flammable and extremely toxic. Denser than air; no ignition modelled.", ColorHex = "#E0D06A",
+            Description = "Hydrogen sulfide, a bent polar gas with a rotten-egg odour. Burns in oxygen above 763 K to SO2 and water; extremely toxic and olfactory fatigue makes smell unreliable.", Blurb = "Flammable and extremely toxic. Burns in O2 above 763 K to SO2 + H2O.", ColorHex = "#E0D06A",
             MolarMass = 34.081, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 1.4037547, ReferenceCpJMolK = 34.558436, ReferenceCvJMolK = 25.964914,
             ReferenceViscosityPaS = 1.2386884999999999E-05, ReferenceConductivityWmK = 0.014141398, ReferencePhase = "vapor",
@@ -335,7 +335,7 @@ internal static class GasDataGenerated
         {
             Key = "ethane", Name = "Ethane", Formula = "C2H6", Cas = "74-84-0",
             Category = "Flammable", HazardClass = "Flammable gas", Ghs = "H220, H280", Nfpa = "4-1-0",
-            Description = "The two-carbon alkane. Nonpolar, slightly denser than air and flammable. Ignition is not modelled.", Blurb = "Two-carbon alkane. Flammable and slightly dense; no ignition modelled.", ColorHex = "#9AA7B8",
+            Description = "The two-carbon alkane. Nonpolar, slightly denser than air and flammable. Burns in oxygen above 745 K.", Blurb = "Two-carbon alkane. Burns in O2 above 745 K.", ColorHex = "#9AA7B8",
             MolarMass = 30.069, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 1.2384557, ReferenceCpJMolK = 52.836041, ReferenceCvJMolK = 44.254988,
             ReferenceViscosityPaS = 9.2339546E-06, ReferenceConductivityWmK = 0.020738402, ReferencePhase = "vapor",
@@ -353,7 +353,7 @@ internal static class GasDataGenerated
         {
             Key = "propane", Name = "Propane", Formula = "C3H8", Cas = "74-98-6",
             Category = "Flammable", HazardClass = "Flammable gas", Ghs = "H220, H280", Nfpa = "4-2-0",
-            Description = "The three-carbon alkane, a common liquefied petroleum gas. Flammable and denser than air. Ignition is not modelled.", Blurb = "Three-carbon alkane. Flammable and denser than air; no ignition modelled.", ColorHex = "#A8B8C8",
+            Description = "The three-carbon alkane, a common liquefied petroleum gas. Flammable and denser than air. Burns in oxygen above 723 K.", Blurb = "Three-carbon alkane. Burns in O2 above 723 K.", ColorHex = "#A8B8C8",
             MolarMass = 44.0956, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 1.832036, ReferenceCpJMolK = 74.287686, ReferenceCvJMolK = 65.371198,
             ReferenceViscosityPaS = 8.1226187E-06, ReferenceConductivityWmK = 0.018309563, ReferencePhase = "vapor",
@@ -371,7 +371,7 @@ internal static class GasDataGenerated
         {
             Key = "butane", Name = "n-Butane", Formula = "C4H10", Cas = "106-97-8",
             Category = "Flammable", HazardClass = "Flammable gas", Ghs = "H220, H280", Nfpa = "4-1-0",
-            Description = "The straight-chain four-carbon alkane. Flammable and easily liquefied; ignition is not modelled.", Blurb = "Straight-chain butane. Flammable and easily liquefied; no ignition modelled.", ColorHex = "#B8C8D8",
+            Description = "The straight-chain four-carbon alkane. Flammable and easily liquefied; burns in oxygen above 678 K.", Blurb = "Straight-chain butane. Burns in O2 above 678 K; easily liquefied.", ColorHex = "#B8C8D8",
             MolarMass = 58.1222, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 2.4492931, ReferenceCpJMolK = 100.65225, ReferenceCvJMolK = 91.067193,
             ReferenceViscosityPaS = 7.3761401E-06, ReferenceConductivityWmK = 0.016563728, ReferencePhase = "vapor",
@@ -389,7 +389,7 @@ internal static class GasDataGenerated
         {
             Key = "ethylene", Name = "Ethylene", Formula = "C2H4", Cas = "74-85-1",
             Category = "Flammable", HazardClass = "Flammable gas", Ghs = "H220, H280", Nfpa = "4-1-0",
-            Description = "Ethene, the simplest alkene. A planar nonpolar molecule and an important industrial feedstock; flammable. No reactions are modelled.", Blurb = "Simplest alkene. Flammable industrial feedstock; no reaction modelled.", ColorHex = "#A8D8B8",
+            Description = "Ethene, the simplest alkene. A planar nonpolar molecule and an important industrial feedstock. Burns in oxygen above 763 K and hydrogenates to ethane over Thorite at 400-600 K.", Blurb = "Simplest alkene. Burns in O2 above 763 K; hydrogenates to ethane.", ColorHex = "#A8D8B8",
             MolarMass = 28.0532, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 1.1532898, ReferenceCpJMolK = 43.128419, ReferenceCvJMolK = 34.610203,
             ReferenceViscosityPaS = 1.031839E-05, ReferenceConductivityWmK = 0.020846973, ReferencePhase = "vapor",
@@ -407,7 +407,7 @@ internal static class GasDataGenerated
         {
             Key = "acetylene", Name = "Acetylene", Formula = "C2H2", Cas = "74-86-2",
             Category = "Flammable", HazardClass = "Flammable gas", Ghs = "H220, H230, H280", Nfpa = "4-2-0",
-            Description = "Ethyne, a linear alkyne. Unstable under pressure and flammable over a wide range. Ignition and decomposition are not modelled.", Blurb = "Linear alkyne. Wide flammable range; no ignition or decomposition modelled.", ColorHex = "#D8C8A8",
+            Description = "Ethyne, a linear alkyne. Unstable under pressure and flammable over a wide range. Burns in oxygen above 578 K and hydrogenates to ethane over Thorite.", Blurb = "Linear alkyne. Burns in O2 above 578 K; hydrogenates to ethane.", ColorHex = "#D8C8A8",
             MolarMass = 26.0373, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 1.06425, ReferenceCpJMolK = 44.083813260972, ReferenceCvJMolK = double.NaN,
             ReferenceViscosityPaS = double.NaN, ReferenceConductivityWmK = double.NaN, ReferencePhase = "gas",
@@ -425,7 +425,7 @@ internal static class GasDataGenerated
         {
             Key = "chlorine", Name = "Chlorine", Formula = "Cl2", Cas = "7782-50-5",
             Category = "Oxidizer", HazardClass = "Oxidizing / toxic / corrosive", Ghs = "H270, H315, H319, H330, H335, H400", Nfpa = "0-3-0-OX",
-            Description = "Diatomic chlorine, a dense green-yellow gas. Strong oxidizer, toxic and corrosive. No reactions are modelled.", Blurb = "Dense green-yellow oxidizer. Toxic and corrosive; no reaction modelled.", ColorHex = "#7FE06A",
+            Description = "Diatomic chlorine, a dense green-yellow gas. Strong oxidizer, toxic and corrosive. Reacts with hydrogen above 600 K and with ammonia at ambient temperature.", Blurb = "Dense green-yellow oxidizer. Reacts with H2 above 600 K and with NH3.", ColorHex = "#7FE06A",
             MolarMass = 70.906, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 2.898215, ReferenceCpJMolK = 33.9462985066291, ReferenceCvJMolK = double.NaN,
             ReferenceViscosityPaS = double.NaN, ReferenceConductivityWmK = double.NaN, ReferencePhase = "gas",
@@ -443,7 +443,7 @@ internal static class GasDataGenerated
         {
             Key = "fluorine", Name = "Fluorine", Formula = "F2", Cas = "7782-41-4",
             Category = "Oxidizer", HazardClass = "Oxidizing / toxic / corrosive", Ghs = "H270, H314, H330", Nfpa = "0-4-3-OX",
-            Description = "Diatomic fluorine, the most electronegative element. Extremely strong oxidizer, toxic and corrosive. No reactions are modelled.", Blurb = "Extremely strong oxidizer. Toxic and corrosive; no reaction modelled.", ColorHex = "#D8FF6A",
+            Description = "Diatomic fluorine, the most electronegative element. Extremely strong oxidizer, toxic and corrosive. Reacts spontaneously with hydrogen and water.", Blurb = "Extremely strong oxidizer. Reacts spontaneously with H2 and water.", ColorHex = "#D8FF6A",
             MolarMass = 37.9968064, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 1.5537214, ReferenceCpJMolK = 31.336077, ReferenceCvJMolK = 22.987907,
             ReferenceViscosityPaS = 2.2754082E-05, ReferenceConductivityWmK = 0.025429783, ReferencePhase = "vapor",
@@ -461,7 +461,7 @@ internal static class GasDataGenerated
         {
             Key = "ozone", Name = "Ozone", Formula = "O3", Cas = "10028-15-6",
             Category = "Oxidizer", HazardClass = "Oxidizing / toxic", Ghs = "H270, H314, H330, H335", Nfpa = "0-4-4-OX",
-            Description = "Triatomic oxygen, a bent polar molecule and a very strong oxidizer. Toxic and unstable; no reactions are modelled.", Blurb = "Triatomic oxygen. Very strong oxidizer, toxic and unstable.", ColorHex = "#8FC8FF",
+            Description = "Triatomic oxygen, a bent polar molecule and a very strong oxidizer. Toxic and unstable; no decomposition step is included in the sandbox set.", Blurb = "Triatomic oxygen. Very strong oxidizer, toxic and unstable.", ColorHex = "#8FC8FF",
             MolarMass = 47.9982, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 0, ReferenceCpJMolK = 39.230060106735706, ReferenceCvJMolK = double.NaN,
             ReferenceViscosityPaS = double.NaN, ReferenceConductivityWmK = double.NaN, ReferencePhase = "gas",
@@ -479,7 +479,7 @@ internal static class GasDataGenerated
         {
             Key = "hcl", Name = "Hydrogen chloride", Formula = "HCl", Cas = "7647-01-0",
             Category = "Compound", HazardClass = "Toxic / corrosive", Ghs = "H314, H331", Nfpa = "0-3-0",
-            Description = "Hydrogen chloride, a linear polar gas. Fumes in moist air and is toxic and corrosive. No reactions are modelled.", Blurb = "Linear polar gas. Toxic, corrosive and fumes in moist air.", ColorHex = "#7FE0C8",
+            Description = "Hydrogen chloride, a linear polar gas. Fumes in moist air and is toxic and corrosive. Product of H2 + Cl2 and NH3 + Cl2.", Blurb = "Linear polar gas. Toxic, corrosive and fumes in moist air.", ColorHex = "#7FE0C8",
             MolarMass = 36.461, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 1.490309, ReferenceCpJMolK = 29.137147835504596, ReferenceCvJMolK = double.NaN,
             ReferenceViscosityPaS = double.NaN, ReferenceConductivityWmK = double.NaN, ReferencePhase = "gas",
@@ -497,7 +497,7 @@ internal static class GasDataGenerated
         {
             Key = "hf", Name = "Hydrogen fluoride", Formula = "HF", Cas = "7664-39-3",
             Category = "Compound", HazardClass = "Toxic / corrosive", Ghs = "H300+H310+H330, H314", Nfpa = "0-4-0",
-            Description = "Hydrogen fluoride, a polar hydrogen-bonded gas. Extremely toxic and corrosive; contact hazards are severe. No reactions are modelled.", Blurb = "Polar hydrogen-bonded gas. Extremely toxic and corrosive.", ColorHex = "#9FE0A8",
+            Description = "Hydrogen fluoride, a polar hydrogen-bonded gas. Extremely toxic and corrosive; contact hazards are severe. Product of H2 + F2 and F2 + H2O.", Blurb = "Polar hydrogen-bonded gas. Extremely toxic and corrosive.", ColorHex = "#9FE0A8",
             MolarMass = 20.00634, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 0.81774, ReferenceCpJMolK = 29.136373651259522, ReferenceCvJMolK = double.NaN,
             ReferenceViscosityPaS = double.NaN, ReferenceConductivityWmK = double.NaN, ReferencePhase = "gas",
@@ -533,7 +533,7 @@ internal static class GasDataGenerated
         {
             Key = "n2o4", Name = "Dinitrogen tetroxide", Formula = "N2O4", Cas = "10544-72-6",
             Category = "Oxidizer", HazardClass = "Oxidizing / toxic / corrosive", Ghs = "H270, H314, H330", Nfpa = "0-3-1-OX",
-            Description = "Dinitrogen tetroxide, a dense brown gas in equilibrium with NO2. Strong oxidizer, toxic and corrosive. No reactions are modelled.", Blurb = "Dense brown oxidizer. Toxic and corrosive; no reactions modelled.", ColorHex = "#D88A5A",
+            Description = "Dinitrogen tetroxide, a dense brown gas in equilibrium with NO2. Dimer of NO2 below 315 K; strong oxidizer, toxic and corrosive.", Blurb = "Dense brown oxidizer. Dimer of NO2 below 315 K; toxic and corrosive.", ColorHex = "#D88A5A",
             MolarMass = 92.011, ReferenceTemperatureK = 298.15, ReferencePressurePa = 101325,
             ReferenceDensityKgM3 = 3.760862, ReferenceCpJMolK = 77.253401862377046, ReferenceCvJMolK = double.NaN,
             ReferenceViscosityPaS = double.NaN, ReferenceConductivityWmK = double.NaN, ReferencePhase = "gas",

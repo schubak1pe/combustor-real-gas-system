@@ -19,8 +19,13 @@ public sealed partial class RealGasSystemMod
     private static GasSimulation testSim;
     private static GasGrid testGrid;
     private static Generator testGenerator;
+    private static Generator testHydrogenInjector;
+    private static Generator testOxygenInjector;
+    private static Igniter testReactionIgniter;
     private static int oxygenIndex;
     private static int nitrogenIndex;
+    private static int hydrogenIndex;
+    private static int waterIndex;
     private static StringBuilder testReport;
     private static GasTarget testTarget;
     private static readonly HarmonyLib.Harmony TestHooks = new HarmonyLib.Harmony("rgs.selftest");
@@ -116,11 +121,15 @@ public sealed partial class RealGasSystemMod
 
             oxygenIndex = GasComponentIntegration.FindSpeciesIndex(testSim, "Oxygen");
             nitrogenIndex = GasComponentIntegration.FindSpeciesIndex(testSim, "Nitrogen");
-            TestLog("oxygenIndex=" + oxygenIndex + " nitrogenIndex=" + nitrogenIndex);
+            hydrogenIndex = GasComponentIntegration.FindSpeciesIndex(testSim, "Hydrogen");
+            waterIndex = GasComponentIntegration.FindSpeciesIndex(testSim, "Water vapour");
+            TestLog("oxygenIndex=" + oxygenIndex + " nitrogenIndex=" + nitrogenIndex +
+                    " hydrogenIndex=" + hydrogenIndex + " waterIndex=" + waterIndex);
 
             ValidateDatabase();
             TestThermodynamics();
             TestSearch();
+            TestReactions();
             TestFont();
 
             if (oxygenIndex < 0)
@@ -146,6 +155,60 @@ public sealed partial class RealGasSystemMod
             };
             testGrid.Generators.Add(testGenerator);
             TestLog("generator added at " + x + "," + y + " species=" + oxygenIndex);
+
+            if (hydrogenIndex >= 0 && oxygenIndex >= 0)
+            {
+                int hx = x - 30;
+                int ox = x - 28;
+                if (testGrid.InBounds(hx, y) && testGrid.InBounds(ox, y) &&
+                    testGrid.Solid[testGrid.Index(hx, y)] == 0 &&
+                    testGrid.Solid[testGrid.Index(ox, y)] == 0)
+                {
+                    testHydrogenInjector = new Generator
+                    {
+                        x = hx,
+                        y = y,
+                        species = hydrogenIndex,
+                        radius = 6f,
+                        rate = 80f,
+                        temperature = 1500f,
+                        maxPressure = 0f,
+                        enabled = true,
+                        scriptId = 0
+                    };
+                    testOxygenInjector = new Generator
+                    {
+                        x = ox,
+                        y = y,
+                        species = oxygenIndex,
+                        radius = 6f,
+                        rate = 80f,
+                        temperature = 1500f,
+                        maxPressure = 0f,
+                        enabled = true,
+                        scriptId = 0
+                    };
+                    testReactionIgniter = new Igniter
+                    {
+                        x = x - 29,
+                        y = y,
+                        radius = 8f,
+                        temperature = 1500f,
+                        enabled = true,
+                        scriptId = 0
+                    };
+                    testGrid.Generators.Add(testHydrogenInjector);
+                    testGrid.Generators.Add(testOxygenInjector);
+                    testGrid.Igniters.Add(testReactionIgniter);
+                    TestLog("reaction injectors added at " + hx + "," + y + " and " + ox + "," + y +
+                            " igniter at " + (x - 29) + "," + y);
+                }
+                else
+                {
+                    TestLog("reaction injectors skipped: cells are solid or out of bounds");
+                }
+            }
+
             testPhase = 2;
             testAt = now + 3f;
             return;
@@ -235,6 +298,7 @@ public sealed partial class RealGasSystemMod
                 }
             }
             TestLog("screenshot sequence starting");
+            LogReactionWater("after 3s");
             testPhase = 20;
             testAt = now + 1f;
             return;
@@ -303,6 +367,7 @@ public sealed partial class RealGasSystemMod
         if (testPhase == 24 && now >= testAt)
         {
             TestLog("screenshot sequence done");
+            LogReactionWater("after UI sequence");
             Finish();
             return;
         }
@@ -389,6 +454,138 @@ public sealed partial class RealGasSystemMod
 
         GasStateReader.ReadCell(testSim, testGrid.Width / 2, testGrid.Height / 2);
         TestLog("state reader OK");
+    }
+
+    private static void TestReactions()
+    {
+        bool wasPaused = testSim != null && testSim.paused;
+        if (testSim != null)
+        {
+            testSim.paused = false;
+        }
+        try
+        {
+            TestReactionsBody();
+        }
+        finally
+        {
+            if (testSim != null)
+            {
+                testSim.paused = wasPaused;
+            }
+        }
+    }
+
+    private static void TestReactionsBody()
+    {
+        int total = SimContent.Reactions != null ? SimContent.Reactions.Length : -1;
+        TestLog("reactions total=" + total + " installed=" + ReactionIntegration.InstalledCount +
+                " problems=" + SimContent.HasProblems + " [" + ReactionIntegration.ProblemsLog + "]");
+        List<string> balanceErrors = ReactionCatalog.ValidateStoichiometry();
+        TestLog("reaction stoichiometry: balanced=" + (ReactionCatalog.Count - balanceErrors.Count) +
+                "/" + ReactionCatalog.Count +
+                (balanceErrors.Count > 0 ? " [" + string.Join("; ", balanceErrors.ToArray()) + "]" : ""));
+        TestLog("sim paused=" + testSim.paused + " tickDelta=" + testSim.TickDelta +
+                " ticksLastFrame=" + testSim.TicksLastFrame);
+
+        int missing = 0;
+        int mismatched = 0;
+        for (int i = 0; i < ReactionCatalog.All.Length; i++)
+        {
+            ReactionDefinition expected = ReactionCatalog.All[i];
+            int index = SimContent.ReactionIndex(expected.Name);
+            if (index < 0 || SimContent.Reactions == null || index >= SimContent.Reactions.Length)
+            {
+                missing++;
+                TestLog("REACTION MISSING: " + expected.Name);
+                continue;
+            }
+            ReactionDef actual = SimContent.Reactions[index];
+            if (actual == null)
+            {
+                missing++;
+                TestLog("REACTION NULL: " + expected.Name);
+                continue;
+            }
+            bool ok = Math.Abs(actual.coefA - expected.CoefA) < 0.001f &&
+                      Math.Abs(actual.coefB - expected.CoefB) < 0.001f &&
+                      Math.Abs(actual.coefC - expected.CoefC) < 0.001f &&
+                      Math.Abs(actual.coefD - expected.CoefD) < 0.001f &&
+                      Math.Abs(actual.ignitionTemperature - expected.IgnitionK) < 0.01f &&
+                      Math.Abs(actual.rate - expected.Rate) < 0.001f &&
+                      Math.Abs(actual.energyRelease - expected.EnergyRelease) < 0.01f;
+            if (!ok)
+            {
+                mismatched++;
+                TestLog("REACTION MISMATCH: " + expected.Name +
+                        " coef=" + actual.coefA + "/" + actual.coefB + "/" + actual.coefC + "/" + actual.coefD +
+                        " ign=" + actual.ignitionTemperature + " rate=" + actual.rate +
+                        " energy=" + actual.energyRelease);
+            }
+        }
+        TestLog("reaction validation: expected=" + ReactionCatalog.Count +
+                " missing=" + missing + " mismatched=" + mismatched);
+
+        int hydrogenBurn = SimContent.ReactionIndex("RGS Hydrogen Burn");
+        if (hydrogenBurn >= 0 && SimContent.Reactions != null && hydrogenBurn < SimContent.Reactions.Length)
+        {
+            ReactionDef def = SimContent.Reactions[hydrogenBurn];
+            TestLog("hydrogen burn indices: A=" + def.reactantA + " B=" + def.reactantB +
+                    " C=" + def.productC + " expected=" + hydrogenIndex + "/" + oxygenIndex + "/" + waterIndex +
+                    " T=" + def.ignitionTemperature + " rate=" + def.rate);
+            TestLog("hydrogen burn fields: enabled=" + def.enabled +
+                    " minA=" + def.minAmountA + " minB=" + def.minAmountB +
+                    " catalyst=" + def.catalyst + " minCat=" + def.minCatalyst +
+                    " maxT=" + def.maxTemperature + " minP=" + def.minPressure + " maxP=" + def.maxPressure +
+                    " induction=" + def.inductionTime + " decay=" + def.progressDecay +
+                    " energy=" + def.energyRelease);
+            TestLog("offers H2=" + SimContent.Offers(hydrogenIndex) +
+                    " offers O2=" + SimContent.Offers(oxygenIndex) +
+                    " involves H2=" + SimContent.Involves(hydrogenIndex));
+        }
+
+        if (hydrogenIndex < 0 || oxygenIndex < 0 || waterIndex < 0)
+        {
+            TestLog("reaction runtime skipped: species index missing");
+        }
+    }
+
+    private static void LogReactionWater(string label)
+    {
+        if (testGrid == null || testHydrogenInjector == null || testOxygenInjector == null || waterIndex < 0)
+        {
+            return;
+        }
+        int cx = (testHydrogenInjector.x + testOxygenInjector.x) / 2;
+        int cy = testHydrogenInjector.y;
+        float water = 0f;
+        float hydrogen = 0f;
+        float oxygen = 0f;
+        for (int yy = cy - 8; yy <= cy + 8; yy++)
+        {
+            for (int xx = cx - 8; xx <= cx + 8; xx++)
+            {
+                if (!testGrid.InBounds(xx, yy))
+                {
+                    continue;
+                }
+                water += testGrid.AmountAt(xx, yy, waterIndex);
+                if (hydrogenIndex >= 0)
+                {
+                    hydrogen += testGrid.AmountAt(xx, yy, hydrogenIndex);
+                }
+                if (oxygenIndex >= 0)
+                {
+                    oxygen += testGrid.AmountAt(xx, yy, oxygenIndex);
+                }
+            }
+        }
+        TestLog("reaction injector " + label + ": H2O=" + water.ToString("0.###") +
+                " H2=" + hydrogen.ToString("0.###") + " O2=" + oxygen.ToString("0.###"));
+        if (water > 0.1f)
+        {
+            TestLog("PASS: real-gas combustion is running in the sandbox");
+        }
     }
 
     private static void TestSearch()

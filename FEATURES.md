@@ -59,10 +59,28 @@
 - Injectors can feed scientific gases.
 - The normal continuum solver handles flow, pressure, diffusion, conduction and
   mixing; no duplicate solver.
-- Existing components and reactions are untouched.
-- Content backup and 63-species guard.
+- The game's built-in reactions, missions and tutorials are untouched; the mod
+  appends its own steps only to the sandbox chemistry file.
+- Content backups for both `chemicals.csv` and `reactions.csv`, with a
+  63-species guard.
 - **F10** saves a real screenshot; **F11** captures the menu, Information panel
   and library automatically to `UserData\rgs_shots`.
+
+### Real-gas chemistry
+
+- 28 balanced reactions appended to the sandbox `reactions.csv`.
+- Combustion of H₂, CH₄, C₂H₆, C₃H₈, C₄H₁₀, C₂H₄, C₂H₂, CO, NH₃ and H₂S.
+- Fast oxidations: NO → NO₂, H₂ + F₂, F₂ + H₂O, H₂ + Cl₂, NH₃ + Cl₂.
+- N₂O decomposition and NO₂/N₂O₄ dimerisation.
+- Catalytic steps over Thorite: steam methane reforming, water gas shift,
+  ammonia synthesis, CO₂ methanation, ethylene/acetylene hydrogenation, SCR of
+  NO with NH₃, CO + NO and reverse water gas shift.
+- Real autoignition temperatures and balanced stoichiometry.
+- Atom-balance guard: an unbalanced equation is rejected before it reaches the
+  game file.
+- Temperature, pressure and catalyst gates from the game's own reaction format.
+- Contextual **REAL-GAS REACTIVITY** section in the Information panel.
+- All steps visible in the game's native Reactions view.
 
 ### Robustness
 
@@ -74,7 +92,7 @@
 
 ## Unsupported / intentionally out of scope
 
-- Operational fuel-oxidizer recipes, ignition, combustion, detonation.
+- A general reaction-network generator or user-authored chemistry editor.
 - Condensation/boiling/multiphase transitions in the grid.
 - Separate tank and pipe components (the game has none).
 - Full NIST REFPROP-style multiparameter transport equations.
@@ -83,3 +101,5 @@
 - Runtime internet updates of the database.
 - Adding more than the 63-species mask allows; the mod refuses rather than
   corrupting the species array.
+- Reaction kinetics fitted to a specific combustor; the windows are
+  representative, not a CFD validation model.

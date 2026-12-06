@@ -19,6 +19,7 @@ The audit was performed against the installed game, not against assumptions.
 | HUD | `GasSimHud.OnGUI`, per-component panels, Codex, Inspector |
 | Gas solver | `GasSimulation` + `GasGrid` continuum grid |
 | Gas content | `Content/chemicals.csv`, format 9 (sandbox only) |
+| Reaction content | `Content/reactions.csv`, format 9 (sandbox only; 51 native steps) |
 | Existing context menu | **None.** The game uses right-click to remove parts. |
 | Native species | 29 built-in sandbox gases (Air, Fuel, Oxidizer, …) |
 
@@ -40,12 +41,15 @@ RealGasSystem/
     SubstanceDefinition.cs     Scientific record model
     GasDatabase.cs             Offline catalogue + search + dry-air model
     GasData.Generated.cs       Generated from NIST data
+    ReactionDefinition.cs      One real-gas reaction (CSV format 9 fields)
+    ReactionCatalog.cs         28 balanced steps + CSV block builder
     chemicals-rgs.csv          Generated sandbox content block
   Science/
     ThermodynamicModel.cs      Peng-Robinson, Shomate Cp, transport, mixtures
     GasState.cs                Reads GasGrid cells/components into snapshots
   Game/
     GasComponentIntegration.cs Content augmentation, target detection, species mapping
+    ReactionIntegration.cs     Sandbox reactions.csv augmentation + live reload
   UI/
     NativeUi.cs                Native skin adapter, localisation, helpers
     GasContextMenu.cs          Right-click menu
@@ -57,7 +61,8 @@ RealGasSystem/
 ```
 
 The mod only reads public game state and calls public device methods. It does not
-patch `GasGrid.Step`, the solver, reactions or save files.
+patch `GasGrid.Step` or the solver. It supplies data to the game's own content and
+reaction systems; the native `GasGrid.React` path does the chemistry.
 
 ## 3. Native content integration
 
@@ -88,6 +93,42 @@ values are scaled to Combustor's Air-relative units:
 These are simulation parameters, not the values shown in the scientific panel.
 The panel always shows the real SI values.
 
+### Reaction integration
+
+The game reads sandbox chemistry from:
+
+```
+%USERPROFILE%\AppData\LocalLow\DefaultCompany\EngineSimulator\Content\reactions.csv
+```
+
+`ReactionIntegration` appends a second marked block after the player's existing
+steps:
+
+- 28 balanced reactions, one per chemical pathway.
+- Every equation is parsed and atom-balanced before the block is written; an
+  unbalanced equation aborts the install and is logged.
+- The native header is not repeated; columns are resolved by name against the
+  game's existing header.
+- A one-time backup is written as `reactions.csv.rgs-backup`.
+- The block is only written after every reactant, product and catalyst has been
+  resolved to a loaded species. A missing species leaves the file untouched and
+  retries later.
+- `SimContent.Reload()` re-reads the content; the new array is also assigned to
+  the live `GasGrid` and `GasSimulation`, then `GasGrid.CacheReactions()` is
+  called.
+- The game's parser reports any malformed row through `SimContent.Problems`; the
+  mod logs the messages and refuses to claim success if no `RGS` step appears.
+- A duplicate header from the first development build is repaired in place.
+
+Stoichiometry is the real balanced equation. `ignitionTemperature` comes from
+NIST/NFPA/DIPPR autoignition data. Catalytic windows are representative
+industrial ranges. `energyRelease` is **not** a literal enthalpy: it is scaled to
+the game's dimensionless heat capacity so a burn raises the cell by a plausible
+amount instead of instantly vaporising the grid.
+
+Missions and tutorials call `SimContent.Use(SimContent.Rules.BuiltIn)` and never
+read the player file, so the appended steps cannot change their scoring.
+
 ## 4. Scientific data
 
 ### Sources
@@ -101,6 +142,30 @@ The panel always shows the real SI values.
 - Dry air: standard reference model mixture (ISO 2533 / NIST air properties).
 - A small number of critical constants for substances without a NIST fluid EOS
   page are from standard reference data and are explicitly marked in the notes.
+- **Reaction thermochemistry**: NIST Chemistry WebBook formation enthalpies and
+  heat capacities, used to check the balanced equations and the sign of the heat
+  release.
+- **Autoignition temperatures**: NFPA 2 (hydrogen), NFPA 51 (oxy-acetylene),
+  NFPA 54 (methane), NFPA 55 (ammonia) and NFPA 58 (propane/butane), cross-checked
+  with DIPPR/AIChE compilation values.
+- **Catalytic windows**: representative industrial ranges for steam methane
+  reforming, water gas shift, Haber-Bosch, Sabatier methanation and SCR. They are
+  not fitted to a particular reactor.
+
+### Reaction data
+
+The reaction table is intentionally explicit rather than generated:
+
+- The stoichiometric coefficients conserve atoms in every step.
+- The listed ignition temperature is the autoignition floor for the fuel/oxidiser
+  pair. A step with `0` is spontaneous at ambient temperature.
+- `maxTemperature` makes a step cold-only; `minPressure` makes it compression-
+  gated. These are the game's own gates, not new code.
+- `energyRelease` is a solver-scaled value. It is chosen to clear the products'
+  heat capacity and produce a plausible temperature rise, not to reproduce a
+  bomb-calorimeter enthalpy.
+- The set covers the main pathways of the 30 bundled species. It is not a
+  general reaction-network generator.
 
 ### Reference conditions
 
@@ -160,11 +225,12 @@ are shown as `-`. The UI never substitutes invented values.
 - Every reader and UI entry point is wrapped against invalid/null game state.
 - Panels close on scene change; Harmony patches are removed on deinitialisation;
   the 1×1 UI texture is destroyed on unload.
-- The mod does not modify the game's solver, reactions, saves or share codes.
+- The mod does not modify the game's solver, saves or share codes. It appends
+  data to the sandbox chemistry files and reloads the native content tables.
 
 ## 7. Unsupported / intentionally not implemented
 
-- Operational fuel-oxidizer recipes, ignition, combustion and detonation.
+- A general reaction-network generator or in-game chemistry editor.
 - Condensation, boiling and multiphase flow inside the grid.
 - Separate tanks and pipes (the game has no such parts).
 - Real multiparameter transport equations (NIST REFPROP-style); a documented
