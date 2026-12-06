@@ -71,7 +71,7 @@ y SCR).
 
 Para verlas, abre la vista "Reacciones" del juego y busca "RGS". El panel de
 Informacion tambien muestra una seccion "REACTIVIDAD DE GASES REALES" para la
-celda seleccionada.
+celda del componente seleccionado.
 
 Las reacciones son solo del sandbox. Misiones, tutoriales y retos mantienen la
 quimica interna de Combustor y no se ven afectados.
@@ -86,7 +86,7 @@ USO
 3. Busca por nombre o formula, elige una categoria si quieres y pulsa
    "+ ANADIR AL INYECTOR".
 4. Haz clic derecho sobre un inyector, valvula, filtro, compuerta, turbina,
-   piston, encendedor o una celda con gas y elige "Informacion".
+   piston o encendedor y elige "Informacion".
 
 El menu conserva "Quitar componente" para no perder el borrado con clic derecho
 original del juego.

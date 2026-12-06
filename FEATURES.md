@@ -5,7 +5,7 @@
 ### Native interaction
 
 - Right-click context menu on injectors, valves, filters, one-way gates,
-  turbines, pistons, igniters and gas cells.
+  turbines, pistons and igniters.
 - **Information** opens the native-styled gas panel.
 - **+ GAS** opens the substance library.
 - **Remove component** preserves the original right-click removal.

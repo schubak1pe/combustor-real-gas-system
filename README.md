@@ -8,7 +8,8 @@ There is no external window, browser or separate application.
 
 ## What it adds
 
-- **Right-click context menu** on gas components and gas cells.
+- **Right-click context menu** on gas components (injectors, valves, filters,
+  one-way gates, turbines, pistons and igniters).
   - Information
   - + GAS
   - Remove component (preserves Combustor's original right-click removal)
@@ -68,9 +69,8 @@ See `REACTIONS.md` for the full table and sources.
 1. Place or select an injector.
 2. The native injector panel now has a **+ GAS** button at the bottom.
 3. Pick a substance, search by name or formula, then press **+ ADD TO INJECTOR**.
-4. Right-click an injector, valve, filter, gate, turbine, piston, igniter or a
-   gas cell and choose **Information** to inspect the live state and the
-   scientific record.
+4. Right-click an injector, valve, filter, gate, turbine, piston or igniter and
+   choose **Information** to inspect the live state and the scientific record.
 
 ## Optional screenshot capture
 

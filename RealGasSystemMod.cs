@@ -705,7 +705,8 @@ public sealed partial class RealGasSystemMod : MelonMod
         try
         {
             if (SimInputAdapter.ButtonPressed(SimInputAdapter.Btn.Right) &&
-                GasComponentIntegration.TryGetTarget(__instance, out GasTarget target))
+                GasComponentIntegration.TryGetTarget(__instance, out GasTarget target) &&
+                target != null && target.IsPart)
             {
                 GasContextMenu.Show(target);
                 return false;
